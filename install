@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+BASEDIR="$(dirname $BASH_SOURCE)"
+TOOLS_DIR="$HOME/.tools"
+
+SHELL_CONFIG="
+# tools
+case \":\$PATH:\" in
+    *\":$TOOLS_DIR:\"*) ;;
+    *) export PATH=\"$TOOLS_DIR:\$PATH\" ;;
+esac
+# tools end
+" 
+	
+install_tools() {
+	if [[ -d $TOOLS_DIR ]]; then
+		rm -r "$TOOLS_DIR"
+	fi
+
+	mkdir -p "$TOOLS_DIR"
+	cp $BASEDIR/bin/* "$TOOLS_DIR"
+	
+	if ! grep -E "^# tools" ~/.bashrc > /dev/null 2>&1; then
+		echo "$SHELL_CONFIG" >> ~/.bashrc
+	fi
+}
+
+install_tools

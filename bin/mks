@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+
+OPTS=$(getopt -o "hfop:" -l "help,force,open,program:" -n "$0" -- "$@")
+
+eval set -- "$OPTS"
+unset OPTS
+
+HELP() {
+echo -e "
+mks - make scrpit.
+Usage: mks [options] [-p <PROG>] [<PATH>]
+
+Default <PATH> is \$PWD/script.
+
+Options
+  -h, --help \t\tShow help and exit
+  -f, --force \t\tForce write
+  -o, --open \t\tOpen with \$EDITOR
+  -p, --program <PROG> \tProgram to execute (default: bash)
+"
+}
+
+while true; do
+	case "$1" in
+		'-h' | '--help')
+			HELP
+			exit 0
+		;;
+		'-f' | '--force')
+			FORCE=1
+			shift
+			continue
+		;;
+		'-o' | '--open')
+			OPEN=1
+			shift
+			continue
+		;;
+		'-p' | '--program')
+			PROGRAM="$2"
+			shift 2
+			continue
+		;;
+		'--')
+			shift
+			break
+		;;
+		*)
+			echo "Internal error!" >&2 
+			exit 1
+		;;
+	esac
+done
+
+F_PATH="${1:-"./script"}"
+PROGRAM="${PROGRAM:-bash}"
+
+if [[ $FORCE != 1  && -e $F_PATH ]]; then
+	if [[ -d $F_PATH ]]; then
+		echo "$F_PATH is a directory!" >&2
+		exit 1
+	fi
+
+	echo -e "File $F_PATH already exists!\nUse -f to overwrite." >&2
+	exit 1
+fi
+
+echo -ne  "#!/usr/bin/env $PROGRAM \n\n" > "$F_PATH"
+chmod +x "$F_PATH"
+
+if [[ $OPEN == 1 && -n $EDITOR ]]; then 
+	"$EDITOR" "$F_PATH"
+fi
